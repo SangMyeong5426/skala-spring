@@ -1,8 +1,32 @@
+<div align="center">
+
 # skala-spring
+
+**SKALA 과정 Spring Boot 실습 모음**
+
+<img alt="Java 17·21" src="https://img.shields.io/badge/Java-17%20%C2%B7%2021-ED8B00?style=flat-square&logo=openjdk&logoColor=white">
+<img alt="Spring Boot 3.2~3.4" src="https://img.shields.io/badge/Spring%20Boot-3.2%20~%203.4-6DB33F?style=flat-square&logo=springboot&logoColor=white">
+<img alt="H2" src="https://img.shields.io/badge/DB-H2%20(memory)-1F4E79?style=flat-square">
+<img alt="MyBatis 3.0.3" src="https://img.shields.io/badge/MyBatis-3.0.3-B22222?style=flat-square">
+<img alt="Gradle" src="https://img.shields.io/badge/Gradle-02303A?style=flat-square&logo=gradle&logoColor=white">
+
+[실습 구성](#실습-구성) · [화면](#화면) · [springboot-menu-recommendation](#springboot-menu-recommendation) · [StockTrading](#stocktrading-2일차) · [StockTrading2](#stocktrading2-3일차-과제) · [skala-shop-api](#skala-shop-api) · [검증](#검증) · [기록](#기록)
+
+</div>
 
 SKALA 과정에서 진행한 Spring Boot 실습 코드를 모은 저장소다.
 메뉴 추천 API로 Bean 등록과 의존성 주입을 익히는 예제에서 시작해, H2 기반 주식 거래 API를 두 차례에 걸쳐 만들고,
 상품·고객·주문을 다루는 쇼핑몰 API로 마무리했다. 폴더마다 독립된 Gradle 프로젝트이므로 해당 폴더로 이동해서 실행한다.
+
+## 실습 구성
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/practice-dark.png">
+  <img src="docs/images/practice.png" alt="실습 네 단계. 메뉴 추천 API(Bean 등록, 생성자 주입), StockTrading(JPA, 계층 구조, 매매 API), StockTrading2(분석 API, JPA와 MyBatis, AOP 감사 로그, Actuator), skala-shop-api(세션 쿠키 로그인, 역할 분리, 낙관적 락 재시도, 커스텀 메트릭, 웹 화면)" width="100%">
+</picture>
+
+> [!NOTE]
+> 교육 과정의 실습 코드다. 데이터는 각 프로젝트의 `data.sql`에 있는 샘플 값이고, H2 메모리 DB라 서버를 내리면 사라진다.
 
 ## 폴더 구성
 
@@ -21,6 +45,29 @@ SKALA 과정에서 진행한 Spring Boot 실습 코드를 모은 저장소다.
 | skala-shop-api | 3.3.0 | 17 | H2 (메모리) | 포함 |
 
 네 프로젝트 모두 8080 포트를 쓴다. H2를 쓰는 프로젝트는 기동할 때마다 스키마를 새로 만들고 `data.sql`로 초기 데이터를 넣는다.
+
+## 화면
+
+skala-shop-api의 [`docs/screenshots/`](springboot_practice/skala-shop-api/docs/screenshots/)에 있는 캡처다.
+
+<table>
+  <tr>
+    <td width="50%"><img src="springboot_practice/skala-shop-api/docs/screenshots/01-storefront.png" alt="SKALA-SHOP 상품 목록 화면"></td>
+    <td width="50%"><img src="springboot_practice/skala-shop-api/docs/screenshots/03-mypage.png" alt="마이페이지 화면"></td>
+  </tr>
+  <tr>
+    <td><b>상품 목록</b> · 포인트로 주문하는 첫 화면, 상품명 검색</td>
+    <td><b>마이페이지</b> · 보유 포인트, 주문한 상품과 취소, 포인트 변동 이력</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="springboot_practice/skala-shop-api/docs/screenshots/02-swagger.png" alt="Swagger UI 화면"></td>
+    <td width="50%"><img src="springboot_practice/skala-shop-api/docs/screenshots/05-concurrency.png" alt="동시 주문 8건 결과"></td>
+  </tr>
+  <tr>
+    <td><b>Swagger UI</b> · 상품·고객 API</td>
+    <td><b>동시 주문</b> · 8건 동시 주문 결과, 재고를 넘는 주문은 <code>OUT_OF_STOCK</code></td>
+  </tr>
+</table>
 
 ## springboot-menu-recommendation
 
@@ -100,3 +147,18 @@ cd springboot_practice/skala-shop-api
 - 제출용 PDF(`StockTrading2/*.pdf`, `springboot_practice/**/*.pdf`)와 압축본(`*.zip`)
 - `springboot_practice/` 아래 curl 쿠키 파일(`*.txt`, 세션 값이 들어 있음)과 Postman 로컬 설정
 - 제출용으로 복사해 둔 폴더(`skala-shop-api`와 내용이 같음)
+
+## 검증
+
+| 프로젝트 | 명령 | 무엇을 검증하나 |
+| --- | --- | --- |
+| skala-shop-api | `./gradlew test` | `CustomerOrderFlowTest` 7개(가입·주문·취소 흐름과 오류 코드), `OrderConcurrencyTest` 1개(8스레드 동시 주문에서 초과 판매가 없는지) |
+| springboot-menu-recommendation | `./gradlew test` | `MenuApplicationTests`. 스프링 컨텍스트가 뜨는지 |
+| StockTrading, StockTrading2 | 없음 | 시험 코드가 없다. Swagger UI로 확인한다 |
+
+- 접속이 안 되면 8080을 다른 프로젝트가 쓰고 있는지 본다. 네 프로젝트가 모두 8080을 쓰므로 한 번에 하나만 띄운다.
+- 테스트 결과 캡처는 [`12-test-result.png`](springboot_practice/skala-shop-api/docs/screenshots/12-test-result.png)에 있다.
+
+## 기록
+
+main 브랜치 커밋은 5건이다(2026-11-17, 커밋 `0fa4f83` 기준). 2026-08-05 첫 커밋에 메뉴 추천 실습을 올렸고, 2026-11-17에 StockTrading, StockTrading2, skala-shop-api와 이 README를 올렸다. 커밋이 적어 타임라인 그림은 두지 않았다.
